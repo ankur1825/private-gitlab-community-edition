@@ -1,0 +1,133 @@
+global:
+  edition: ce
+  hosts:
+    domain: horizonrelevance.com
+    https: false
+    gitlab:
+      name: git.horizonrelevance.com
+    registry:
+      name: registry.git.horizonrelevance.com
+    ssh: git.horizonrelevance.com
+
+  ingress:
+    enabled: true
+    class: nginx
+    configureCertmanager: false
+    tls:
+      enabled: false
+    annotations:
+      kubernetes.io/ingress.class: nginx
+
+  gatewayApi:
+    enabled: false
+    installEnvoy: false
+    configureCertmanager: false
+
+  initialRootPassword:
+    secret: gitlab-initial-root-password
+    key: password
+
+  minio:
+    enabled: true
+
+  appConfig:
+    defaultCanCreateGroup: false
+    usernameChangingEnabled: false
+    defaultProjectsFeatures:
+      issues: true
+      mergeRequests: true
+      wiki: false
+      snippets: false
+      builds: true
+      containerRegistry: true
+    enableUsagePing: false
+    omniauth:
+      enabled: false
+    ldap:
+      preventSignin: false
+      enabled: true
+      servers:
+        main:
+          label: Horizon Relevance LDAP
+          host: openldap.horizon-relevance-dev.svc.cluster.local
+          port: 389
+          uid: uid
+          bind_dn: cn=admin,dc=horizonrelevance,dc=local
+          password:
+            secret: openldap
+            key: LDAP_ADMIN_PASSWORD
+          encryption: plain
+          verify_certificates: false
+          smartcard_auth: false
+          active_directory: false
+          allow_username_or_email_login: true
+          lowercase_usernames: true
+          block_auto_created_users: false
+          base: ou=Users,dc=horizonrelevance,dc=local
+          group_base: ou=Groups,dc=horizonrelevance,dc=local
+          admin_group: horizon-platform-admins
+          attributes:
+            username:
+              - uid
+            email:
+              - mail
+            name: cn
+            first_name: givenName
+            last_name: sn
+
+postgresql:
+  install: true
+
+redis:
+  install: true
+
+installCertmanager: false
+
+certmanager:
+  installCRDs: false
+
+nginx-ingress:
+  enabled: false
+
+prometheus:
+  install: false
+
+gitlab-runner:
+  install: false
+
+registry:
+  enabled: true
+
+gitlab:
+  webservice:
+    minReplicas: 1
+    maxReplicas: 2
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi
+  sidekiq:
+    minReplicas: 1
+    maxReplicas: 2
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+      limits:
+        cpu: "2"
+        memory: 3Gi
+  gitaly:
+    persistence:
+      enabled: true
+      storageClass: gp3
+      size: 200Gi
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: "2"
+        memory: 4Gi

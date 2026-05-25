@@ -1,0 +1,45 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: gitlab-ldap-access-sync
+  namespace: horizon-relevance-dev
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: sync
+              image: python:3.12-slim
+              imagePullPolicy: IfNotPresent
+              envFrom:
+                - secretRef:
+                    name: gitlab-access-sync
+              env:
+                - name: LDAP_USER_BASE_DN
+                  value: ou=Users,dc=horizonrelevance,dc=local
+                - name: LDAP_GROUP_BASE_DN
+                  value: ou=Groups,dc=horizonrelevance,dc=local
+                - name: GITLAB_ROOT_GROUP
+                  value: horizon-relevance
+                - name: GITLAB_PROJECT_PATHS
+                  value: horizon-relevance/jenkins-shared-library
+              command:
+                - /bin/sh
+                - -c
+              args:
+                - |
+                  pip install --no-cache-dir ldap3 requests &&
+                  python /opt/gitlab-sync/sync_ldap_gitlab_access.py
+              volumeMounts:
+                - name: sync-script
+                  mountPath: /opt/gitlab-sync
+          volumes:
+            - name: sync-script
+              configMap:
+                name: gitlab-ldap-access-sync-script

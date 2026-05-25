@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: horizon-relevance-dev
+  labels:
+    app.kubernetes.io/name: gitlab
+    horizonrelevance.com/security-boundary: source-code
